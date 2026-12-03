@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#153c32" />
+  <meta name="description" content="Análisis interactivo de la Partida 13: Ministerio de Agricultura. Macroeconomía I, Universidad Católica del Norte, 2026." />
+  <title>Presupuesto y pagos públicos · Partida 13 · UCN</title>
+  <style>
+  :root {
+    --bg: #f4f5f1;
+    --paper: #ffffff;
+    --ink: #202c28;
+    --muted: #66736d;
+    --forest: #153c32;
+    --forest-2: #245747;
+    --leaf: #66866b;
+    --sage: #e9eee8;
+    --sage-2: #f5f8f4;
+    --copper: #b87943;
+    --copper-soft: #f5eadf;
+    --blue: #829ab8;
+    --line: #dce3dc;
+    --focus: #1767a5;
+    --shadow: 0 18px 50px rgba(25, 48, 38, .08);
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 5% 10%, rgba(130,154,184,.08), transparent 24rem),
+      linear-gradient(180deg, #f7f8f5 0%, var(--bg) 100%);
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  a { color: inherit; }
+  .reading-progress { position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 4px; background: rgba(255,255,255,.25); }
+  .reading-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #d7b18b, #e4d4ad); transition: width .2s ease; }
+  .skip-link { position: fixed; left: -9999px; top: 8px; z-index: 1100; background: white; color: var(--forest); padding: .7rem 1rem; border-radius: 9px; }
+  .skip-link:focus { left: 8px; }
+
+  .site-hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(ellipse at 80% 28%, rgba(107,139,107,.32), transparent 29rem),
+      radial-gradient(ellipse at 5% 100%, rgba(184,121,67,.18), transparent 30rem),
+      linear-gradient(128deg, #102e27 0%, #174638 58%, #1d4c3b 100%);
+  }
+  .site-hero::before, .site-hero::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; pointer-events: none; }
+  .site-hero::before { width: 520px; height: 520px; right: -130px; top: 70px; }
+  .site-hero::after { width: 390px; height: 390px; right: -65px; top: 135px; }
+  .hero-shell { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; padding: 30px 28px 0; }
+  .brand-row { display: flex; align-items: center; gap: 20px; min-height: 65px; }
+  .ucn-logo { display: block; width: min(310px, 34vw); height: auto; max-height: 70px; object-fit: contain; object-position: left center; }
+  .brand-copy { display: flex; flex-direction: column; gap: 3px; padding-left: 20px; border-left: 1px solid rgba(255,255,255,.28); }
+  .brand-copy strong { color: #ead3b8; font-size: .8rem; letter-spacing: .15em; }
+  .brand-copy span { color: rgba(255,255,255,.72); font-size: .67rem; letter-spacing: .08em; }
+  .academic-year { margin-left: auto; align-self: flex-start; color: rgba(255,255,255,.8); font-size: .8rem; letter-spacing: .2em; }
+  .hero-content { min-height: 440px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, .6fr); align-items: center; gap: 40px; padding: 58px 0 48px; }
+  .eyebrow, .section-eyebrow { margin: 0 0 16px; color: #d8b48f; font-size: .74rem; font-weight: 800; letter-spacing: .2em; }
+  .eyebrow span { display: inline-block; width: 26px; height: 2px; margin: 0 10px 3px 0; background: #d8b48f; }
+  .hero-copy h1 { max-width: 780px; margin: 0; color: white; font-size: clamp(3rem, 7vw, 5.8rem); font-weight: 760; letter-spacing: -.065em; line-height: .98; }
+  .hero-copy h1 em { color: #d8b48f; font-style: normal; }
+  .hero-subtitle { margin: 22px 0 8px; font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 650; letter-spacing: -.02em; }
+  .hero-description { max-width: 660px; margin: 0; color: rgba(255,255,255,.72); font-size: 1rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+  .hero-meta div { display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { color: #d8b48f; font-size: .65rem; font-weight: 800; letter-spacing: .16em; }
+  .hero-meta strong { color: #fff; font-size: .91rem; font-weight: 600; }
+  .hero-cta { display: inline-flex; align-items: center; gap: 24px; margin-top: 30px; padding: 12px 18px; color: var(--forest); background: #ead6bf; border-radius: 999px; text-decoration: none; font-size: .9rem; font-weight: 750; transition: transform .2s ease, background .2s ease; }
+  .hero-cta:hover { transform: translateY(-2px); background: #f3e5d6; }
+  .hero-cta span { font-size: 1.15rem; }
+  .hero-emblem { justify-self: center; text-align: center; transform: rotate(4deg); }
+  .emblem-ring { width: clamp(210px, 25vw, 300px); aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(234,214,191,.55); border-radius: 50%; box-shadow: 0 0 0 14px rgba(255,255,255,.035), 0 0 0 15px rgba(234,214,191,.15), inset 0 0 0 10px rgba(255,255,255,.025); }
+  .emblem-ring span { color: #e7c9a8; font-size: .55rem; font-weight: 800; letter-spacing: .2em; }
+  .emblem-ring strong { color: white; font-family: Georgia, serif; font-size: clamp(6rem, 12vw, 9rem); font-weight: 400; line-height: .95; }
+  .emblem-ring small { color: rgba(255,255,255,.78); font-size: .65rem; letter-spacing: .35em; }
+  .emblem-caption { margin-top: 22px; color: rgba(255,255,255,.8); font-family: Georgia, serif; font-size: 1.05rem; line-height: 1.25; }
+  .main-nav { position: sticky; top: 0; z-index: 90; display: flex; flex-wrap: wrap; gap: 7px; padding: 14px 0 18px; background: rgba(17,54,44,.94); backdrop-filter: blur(14px); }
+  .main-nav a { padding: 8px 12px; color: rgba(255,255,255,.84); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; text-decoration: none; font-size: .77rem; font-weight: 650; transition: background .2s ease, border-color .2s ease; }
+  .main-nav a:hover, .main-nav a.active { color: #fff; background: rgba(216,180,143,.18); border-color: rgba(216,180,143,.7); }
+
+  .route-overview { max-width: 1220px; margin: 0 auto; padding: 62px 28px 28px; }
+  .route-heading { max-width: 640px; margin-bottom: 26px; }
+  .route-heading .section-eyebrow { color: var(--copper); margin-bottom: 8px; }
+  .route-heading h2 { margin: 0 0 7px; color: var(--forest); font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -.045em; }
+  .route-heading p:last-child { margin: 0; color: var(--muted); }
+  .route-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .route-card { min-height: 132px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 16px 14px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255,255,255,.78); text-decoration: none; box-shadow: 0 6px 20px rgba(25,48,38,.035); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .route-card:hover { transform: translateY(-4px); border-color: #afc1af; box-shadow: var(--shadow); }
+  .route-card span { color: var(--copper); font-family: Georgia, serif; font-size: 1.45rem; }
+  .route-card strong { color: var(--forest); font-size: .9rem; }
+  .route-card small { color: var(--muted); font-size: .7rem; }
+
+  main { max-width: 1220px; margin: 0 auto; padding: 20px 28px 90px; }
+  main section { position: relative; overflow: hidden; margin: 28px 0; padding: clamp(24px, 4vw, 46px); border: 1px solid rgba(213,223,214,.9); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); scroll-margin-top: 92px; }
+  main section::before { display: block; margin-bottom: 12px; color: var(--copper); font-size: .68rem; font-weight: 850; letter-spacing: .19em; }
+  #inicio::before { content: "01 / PUNTO DE PARTIDA"; }
+  #nivel1::before { content: "02 / COMPOSICIÓN INSTITUCIONAL"; }
+  #institucion-a::before { content: "03 / DISTRIBUCIÓN TERRITORIAL"; }
+  #ley::before { content: "04 / CONTRASTE PRESUPUESTARIO"; }
+  #escenario::before { content: "05 / LECTURA MACROECONÓMICA"; }
+  #hallazgos::before { content: "06 / RESULTADOS"; }
+  #metodo::before { content: "07 / RESPALDO Y VALIDACIÓN"; }
+  h1, h2, h3 { line-height: 1.2; }
+  main h2 { margin: 0 0 18px; color: var(--forest); font-size: clamp(1.65rem, 3vw, 2.25rem); letter-spacing: -.045em; }
+  main h3 { margin: 28px 0 12px; color: var(--forest-2); font-size: 1.18rem; letter-spacing: -.02em; }
+  main p { color: #46554d; }
+  code { padding: .13rem .36rem; color: #28523e; background: #edf2ed; border-radius: 5px; font-size: .9em; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 24px 0 8px; }
+  .kpi { min-width: 0; padding: 20px; border: 1px solid #dce6dc; border-top: 3px solid var(--leaf); border-radius: 15px; background: linear-gradient(145deg, #fff, #f6f9f5); }
+  .kpi .label { color: #66766c; font-size: .78rem; font-weight: 650; letter-spacing: .025em; }
+  .kpi .val { margin-top: 8px; color: var(--forest); font-size: clamp(1.12rem, 2vw, 1.45rem); font-weight: 780; line-height: 1.28; overflow-wrap: anywhere; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin: 22px 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--sage-2); }
+  label { display: flex; flex-direction: column; gap: 6px; color: #43534a; font-size: .82rem; font-weight: 720; }
+  input, select, button { font: inherit; }
+  input, select { min-height: 42px; padding: 9px 12px; color: var(--ink); border: 1px solid #c7d2c9; border-radius: 9px; background: #fff; }
+  input:focus, select:focus { outline: 3px solid rgba(23,103,165,.15); border-color: var(--focus); }
+  button { min-height: 42px; padding: 9px 15px; color: #fff; border: 1px solid var(--forest-2); border-radius: 9px; background: var(--forest-2); cursor: pointer; font-weight: 700; transition: transform .18s ease, background .18s ease; }
+  button:hover { transform: translateY(-1px); background: var(--forest); }
+  button.secondary { color: var(--forest); border-color: #a9baad; background: white; }
+  button.secondary:hover { background: var(--sage); }
+  .table-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 13px; }
+  table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font-size: .87rem; }
+  th, td { padding: 12px 13px; text-align: left; border-bottom: 1px solid #e7ece7; }
+  th { position: sticky; top: 0; z-index: 1; color: #284538; background: #edf3ed; font-size: .76rem; font-weight: 800; letter-spacing: .025em; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f8faf7; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar-row { margin: 16px 0; }
+  .bar-meta { display: flex; justify-content: space-between; gap: 16px; color: #43534a; font-size: .82rem; }
+  .bar-meta span:last-child { flex-shrink: 0; font-weight: 700; color: var(--forest); }
+  .bar-track { height: 11px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: #e9eee9; }
+  .bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #315f49, #92a982); }
+  .notice { margin: 20px 0; padding: 17px 19px; color: #70491f; border: 1px solid #e6c28c; border-left: 4px solid var(--copper); border-radius: 12px; background: #fff8ed; }
+  details { margin-top: 14px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 13px; background: #f8faf7; }
+  summary { color: var(--forest); cursor: pointer; font-weight: 780; }
+  details ul, #escenario ul, #hallazgos ol { padding-left: 1.25rem; }
+  details li, #escenario li, #hallazgos li { margin: 9px 0; color: #46554d; }
+  #escenario > ul { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding: 0; list-style: none; }
+  #escenario > ul li { margin: 0; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--sage-2); }
+  #hallazgos ol { display: grid; gap: 15px; padding-left: 1.8rem; }
+  #hallazgos li { padding: 14px 16px; border-radius: 12px; background: var(--sage-2); }
+  #hallazgos li::marker { color: var(--copper); font-weight: 850; }
+
+  .deck-controls { position: fixed; right: 22px; bottom: 20px; z-index: 95; display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid rgba(208,220,209,.9); border-radius: 999px; background: rgba(255,255,255,.94); box-shadow: 0 10px 35px rgba(20,45,34,.16); backdrop-filter: blur(12px); }
+  .deck-controls button { min-height: 38px; min-width: 42px; padding: 6px 12px; border-radius: 999px; }
+  .deck-controls .deck-count { min-width: 58px; color: var(--forest); font-size: .78rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+  footer { padding: 36px 28px 48px; color: rgba(255,255,255,.8); background: #102e27; text-align: center; }
+  footer strong { display: block; margin-bottom: 7px; color: #ead3b8; font-size: .85rem; letter-spacing: .09em; }
+  footer p { margin: 4px 0; font-size: .8rem; }
+  footer .footer-team { color: white; }
+
+  @media (max-width: 900px) {
+    .route-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hero-content { min-height: 390px; }
+    .hero-emblem { opacity: .82; }
+    .main-nav { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
+    .main-nav a { flex: 0 0 auto; }
+  }
+  @media (max-width: 640px) {
+    .hero-shell { padding: 22px 18px 0; }
+    .brand-row { gap: 12px; flex-wrap: wrap; }
+    .ucn-logo { width: 190px; max-height: 56px; }
+    .brand-copy { padding-left: 12px; }
+    .brand-copy strong { font-size: .65rem; }
+    .brand-copy span { font-size: .55rem; }
+    .academic-year { margin-left: auto; }
+    .hero-content { display: block; min-height: 0; padding: 58px 0 38px; }
+    .hero-copy h1 { font-size: clamp(3.1rem, 15vw, 4.5rem); }
+    .hero-description { font-size: .92rem; }
+    .hero-meta { gap: 18px; }
+    .hero-meta strong { font-size: .82rem; }
+    .hero-emblem { display: none; }
+    .route-overview { padding: 42px 18px 10px; }
+    .route-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .route-card { min-height: 112px; }
+    main { padding: 10px 14px 90px; }
+    main section { margin: 18px 0; padding: 23px 18px; border-radius: 17px; }
+    .controls { align-items: stretch; }
+    .controls label { width: 100%; }
+    .controls input, .controls select { width: 100%; }
+    #escenario > ul { grid-template-columns: 1fr; }
+    .bar-meta { flex-direction: column; gap: 2px; }
+    .deck-controls { right: 10px; bottom: 10px; }
+    footer { padding: 30px 18px 42px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-fill"></span></div>
+  <header class="site-hero" id="portada">
+    <div class="hero-shell">
+      <div class="brand-row">
+        <img class="ucn-logo" src="https://www.ucn.cl/content/uploads/2023/05/ucn-isologo-blanco-2018.png" alt="Universidad Católica del Norte" />
+        <div class="brand-copy">
+          <strong>CIENCIAS EMPRESARIALES</strong>
+          <span>INGENIERÍA COMERCIAL · UNIVERSIDAD CATÓLICA DEL NORTE</span>
+        </div>
+        <span class="academic-year">2026</span>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> MACROECONOMÍA I · PROYECTO APLICADO</p>
+          <h1>Presupuesto y<br /><em>pagos públicos</em></h1>
+          <p class="hero-subtitle">Partida 13: Ministerio de Agricultura</p>
+          <p class="hero-description">Análisis interactivo de la distribución de pagos, la estructura institucional y su relación con el presupuesto público y la demanda agregada.</p>
+          <div class="hero-meta">
+            <div>
+              <span class="meta-label">INTEGRANTES</span>
+              <strong>Nicole Valdivia · Anaís Henríquez · Sofia Miranda</strong>
+            </div>
+            <div>
+              <span class="meta-label">PROFESOR</span>
+              <strong>Alberto Rojas</strong>
+            </div>
+          </div>
+          <a class="hero-cta" href="#inicio">Explorar el análisis <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-emblem" aria-label="Partida presupuestaria 13">
+          <div class="emblem-ring"><span>ANÁLISIS PRESUPUESTARIO</span><strong>13</strong><small>PARTIDA</small></div>
+          <div class="emblem-caption">Ministerio<br />de Agricultura</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#inicio">01 · Síntesis</a>
+        <a href="#nivel1">02 · Ministerio</a>
+        <a href="#institucion-a">03 · INDAP</a>
+        <a href="#ley">04 · Presupuesto</a>
+        <a href="#escenario">05 · Macroeconomía</a>
+        <a href="#hallazgos">06 · Hallazgos</a>
+        <a href="#metodo">07 · Metodología</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="route-overview" aria-labelledby="route-title">
+    <div class="route-heading">
+      <p class="section-eyebrow">HOJA DE RUTA</p>
+      <h2 id="route-title">Siete estaciones del análisis</h2>
+      <p>Recorre el presupuesto desde su composición institucional hasta su interpretación macroeconómica.</p>
+    </div>
+    <div class="route-grid">
+      <a class="route-card" href="#inicio"><span>01</span><strong>Síntesis</strong><small>Panorama general</small></a>
+      <a class="route-card" href="#nivel1"><span>02</span><strong>Ministerio</strong><small>Capítulos y pagos</small></a>
+      <a class="route-card" href="#institucion-a"><span>03</span><strong>INDAP</strong><small>Distribución por áreas</small></a>
+      <a class="route-card" href="#ley"><span>04</span><strong>Pagos y ley</strong><small>Presupuesto inicial</small></a>
+      <a class="route-card" href="#escenario"><span>05</span><strong>Escenario macro</strong><small>Demanda agregada</small></a>
+      <a class="route-card" href="#hallazgos"><span>06</span><strong>Hallazgos</strong><small>Resultados principales</small></a>
+      <a class="route-card" href="#metodo"><span>07</span><strong>Metodología</strong><small>Datos y validaciones</small></a>
+    </div>
+  </section>
+  <main id="main-content">
+    <section id="inicio">
+      <h2>1. Inicio y síntesis</h2>
+      <p><strong>Ministerio y partida:</strong> Partida 13 — Ministerio de Agricultura. <strong>Integrantes:</strong> Nicole Valdivia, Anaís Henríquez y Sofia Miranda. <strong>Profesor:</strong> Alberto Rojas. <strong>Período / corte:</strong> Según base <code>pagos.csv</code> adjunta (declarar fecha de descarga y corte vigente en Presupuesto Abierto).</p>
+      <p><strong>Conclusión principal:</strong> Los pagos de la Partida 13 se concentran fuertemente en tres instituciones operativas —INDAP (33,53%), CONAF (30,25%) y SAG (26,86%)—, que en conjunto explican el 90,64% del monto pagado, mientras el pago promedio por transacción difiere marcadamente entre agencias con transferencias/programas frecuentes y funciones técnicas o de mayor monto unitario.</p>
+      <div class="kpi-grid" id="kpis-ministerio"></div>
+    </section>
+
+    <section id="nivel1">
+      <h2>2. Explorador del ministerio (Nivel 1: Capítulos)</h2>
+      <div class="controls">
+        <label>Buscar capítulo
+          <input type="search" id="filtro-cap" placeholder="Ej. INDAP, Forestal, 03..." />
+        </label>
+        <label>Ordenar por
+          <select id="orden-cap">
+            <option value="sum_desc">Pagos (mayor a menor)</option>
+            <option value="sum_asc">Pagos (menor a mayor)</option>
+            <option value="count_desc">Transacciones (mayor a menor)</option>
+            <option value="capitulo_asc">Código de capítulo</option>
+          </select>
+        </label>
+        <button type="button" class="secondary" id="btn-reset-cap">Restablecer Nivel 1</button>
+      </div>
+      <p id="resumen-80" aria-live="polite"></p>
+      <div id="grafico-nivel1" role="region" aria-label="Gráfico de participación de capítulos"></div>
+      <div class="table-wrap" style="margin-top:1rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Capítulo</th>
+              <th class="num">Áreas</th>
+              <th class="num">Transacciones</th>
+              <th class="num">Pagos ($)</th>
+              <th class="num">Participación</th>
+              <th class="num">Acumulado</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-nivel1"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="institucion-a">
+      <h2>3. Explorador de la Institución A (Nivel 2: Áreas)</h2>
+      <p id="desc-inst-a"></p>
+      <div class="controls">
+        <label>Buscar área en Institución A
+          <input type="search" id="filtro-area" placeholder="Ej. Araucanía, Maule, Nivel Central..." />
+        </label>
+        <label>Ordenar áreas por
+          <select id="orden-area">
+            <option value="sum_desc">Pagos (mayor a menor)</option>
+            <option value="count_desc">Transacciones (mayor a menor)</option>
+            <option value="avg_desc">Pago promedio por transacción</option>
+            <option value="area_asc">Código de área</option>
+          </select>
+        </label>
+        <button type="button" class="secondary" id="btn-reset-area">Restablecer Nivel 2</button>
+      </div>
+      <div id="grafico-nivel2" role="region" aria-label="Gráfico de principales áreas de la Institución A"></div>
+      <div class="table-wrap" style="margin-top:1rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Área</th>
+              <th>Nombre del área</th>
+              <th class="num">Transacciones</th>
+              <th class="num">Pagos ($)</th>
+              <th class="num">Part. en Inst. A</th>
+              <th class="num">Pago prom. / tx ($)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-nivel2"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ley">
+      <h2>4. Comparación con Ley N° 21.796 (Pagos y Ley)</h2>
+      <div class="notice">
+        <strong>Verificación pendiente del PDF adjunto:</strong> La fórmula oficial es <code>Tasa = Pagos ($) / (Ley en miles de $ × 1.000)</code>. El referente de <strong>75,00%</strong> es una pauta del desafío, no una meta legal. Completa <code>leyMiles</code> y <code>paginaPdf</code> de cada capítulo tras leer el total de <strong>GASTOS</strong> (todos los programas) en las páginas de Partida 13 de la Ley N° 21.796.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capítulo</th>
+              <th class="num">Pagos ($)</th>
+              <th class="num">Ley inicial (miles $)</th>
+              <th class="num">Ley inicial ($)</th>
+              <th class="num">Tasa (%)</th>
+              <th class="num">Dif. vs 75,00% (pp)</th>
+              <th>Pág. PDF</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-ley"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="escenario">
+      <h2>5. Escenario interactivo y análisis macroeconómico</h2>
+      <div class="controls">
+        <label>Capítulo con presupuesto legal
+          <select id="sel-cap-escenario"></select>
+        </label>
+        <label>Meta porcentual (%) — inicia en 75,00%
+          <input type="number" id="meta-pct" step="0.05" min="0" max="200" value="75.00" />
+        </label>
+        <button type="button" class="secondary" id="btn-reset-escenario">Restablecer meta (75,00%)</button>
+      </div>
+      <div id="resultado-escenario" class="kpi-grid" aria-live="polite"></div>
+
+      <h3>Cuatro puntos comunes de Macroeconomía I</h3>
+      <ul>
+        <li><strong>Demanda agregada ($Y = C + I + G + X - M$):</strong> Los desembolsos de Agricultura operan principalmente vía gasto público ($G$) y transferencias corrientes/de capital (por ejemplo, fomento productivo, sanidad silvoagropecuaria y manejo forestal). Un pago registrado no equivale por sí solo a inversión pública directa ni a compras de bienes y servicios si corresponde a transferencias u operaciones financieras; además, el pago efectivo difiere del presupuesto inicial autorizado.</li>
+        <li><strong>Multiplicador y escenario:</strong> Un cambio hipotético en pagos respecto de un objetivo porcentual no equivale mecánicamente a un cambio inmediato del PIB ($\Delta Y$) sin especificar propensión marginal a consumir, filtraciones por importaciones o impuestos, ni si el pago reemplaza/anticipa obligaciones previas. Con multiplicador simbólico $k = \frac{1}{1 - c(1-t) + m}$, el efecto potencial depende de los parámetros efectivos del período.</li>
+        <li><strong>Financiamiento:</strong> Revisar el cuadro de <em>INGRESOS</em> de la Partida 13 en la Ley N° 21.796 (distinguiendo estimación presupuestaria inicial de percepción efectiva y fuentes fiscales/propias) para evaluar si expansiones del escenario implican mayor financiamiento vía Tesoro/endeudamiento o reasignaciones.</li>
+        <li><strong>Tesis:</strong> Formular una tesis acotada que distinga hechos observables en el CSV y la Ley, supuestos macroeconómicos y límites (pagos no son gasto devengado, una tasa de ejecución/pago no prueba eficiencia ni ciclo por sí sola, y la ausencia de un capítulo no implica cero pagos).</li>
+      </ul>
+    </section>
+
+    <section id="hallazgos">
+      <h2>6. Hallazgos y conclusiones</h2>
+      <ol>
+        <li><strong>Alta concentración institucional en tres servicios:</strong> INDAP (33,53%), CONAF (30,25%) y SAG (26,86%) concentran el 90,64% de los pagos de la partida. <em>Límite:</em> la concentración de pagos refleja escala operativa y programas, no eficiencia ni calidad del gasto.</li>
+        <li><strong>Heterogeneidad territorial y administrativa dentro de INDAP:</strong> En la Institución A, el área dominante es INDAP de La Araucanía con $45.489.298.171 (22,88% de INDAP). <em>Límite:</em> las áreas administrativas/regionales o de nivel central no muestran por sí solas el destinatario final ni la composición económica (compras vs. transferencias).</li>
+        <li><strong>Divergencia en el monto promedio por transacción:</strong> El promedio ministerial es $10.747.931 por transacción frente a $7.249.289 en INDAP, reflejando estructuras operativas distintas. <em>Límite:</em> un promedio mayor no indica mayor beneficio social ni tipo de gasto homogéneo.</li>
+      </ol>
+    </section>
+
+    <section id="metodo">
+      <h2>7. Datos y método, validaciones y control de IA</h2>
+      <div class="controls">
+        <button type="button" id="btn-descargar-csv">Descargar CSV depurado (Partida 13)</button>
+      </div>
+      <details open>
+        <summary>Validaciones V1–V5 y reglas de consistencia</summary>
+        <ul>
+          <li><strong>V1 (Áreas vs. Institución A):</strong> La suma de las 17 áreas del Capítulo 03 (INDAP) iguala exactamente $198.855.241.997 y 27.431 transacciones.</li>
+          <li><strong>V2 (Capítulos vs. original filtrado):</strong> 6 capítulos y 106 filas para <code>partida = 13</code>; se unifica por código numérico de capítulo y se conservan los nombres originales del CSV.</li>
+          <li><strong>V3 (Duplicados y vacíos):</strong> 0 filas duplicadas exactas, 0 claves <code>(partida, capitulo, area)</code> duplicadas y 0 valores nulos en las 8 columnas de la partida filtrada.</li>
+          <li><strong>V4 (Unidades):</strong> CSV en pesos ($) y Ley de Presupuestos en miles de pesos ($1.000).</li>
+          <li><strong>V5 (Participaciones y redondeo):</strong> Participaciones calculadas sobre el total de pagos de la partida ($593.049.315.574) o de la Institución A ($198.855.241.997), mostradas a dos decimales y diferencias en puntos porcentuales (pp).</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Registro de uso de IA y comprobaciones</summary>
+        <p><strong>Herramienta y decisiones:</strong> Generación y estructuración asistida por IA de la plantilla HTML interactiva, funciones de cálculo y validaciones sobre <code>pagos.csv</code>. Se decidió mantener el HTML autocontenido sin librerías externas para garantizar funcionamiento offline y accesibilidad con teclado.</p>
+        <p><strong>Comprobaciones requeridas:</strong> (1) Suma de pagos y transacciones de Partida 13 desde <code>pagos.csv</code>; (2) Conversión de miles de pesos a pesos multiplicando por 1.000; (3) Tasa de pagos frente a la autorización legal y contraste con la fuente PDF.</p>
+      </details>
+    </section>
+  </main>
+  <div class="deck-controls" aria-label="Controles de presentación">
+    <button type="button" id="deck-prev" class="secondary" aria-label="Sección anterior" title="Anterior (←)">‹</button>
+    <span class="deck-count" id="deck-count" aria-live="polite">01 / 07</span>
+    <button type="button" id="deck-next" aria-label="Sección siguiente" title="Siguiente (→)">›</button>
+  </div>
+  <footer>
+    <strong>UNIVERSIDAD CATÓLICA DEL NORTE · CIENCIAS EMPRESARIALES</strong>
+    <p>Macroeconomía I · Ingeniería Comercial · 2026</p>
+    <p class="footer-team">Nicole Valdivia · Anaís Henríquez · Sofia Miranda</p>
+    <p>Profesor: Alberto Rojas</p>
+  </footer>
+  <script>
+    const RAW_ROWS = [
+      {partida:13,capitulo:1,area:1,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"NIVEL CENTRAL",count:1599,sum:39542020797},
+      {partida:13,capitulo:1,area:2,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN ARICA Y PARINACOTA",count:101,sum:24483901},
+      {partida:13,capitulo:1,area:3,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE ANTOFAGASTA",count:28,sum:9237804},
+      {partida:13,capitulo:1,area:4,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE ATACAMA",count:62,sum:14945346},
+      {partida:13,capitulo:1,area:5,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE COQUIMBO",count:68,sum:15728477},
+      {partida:13,capitulo:1,area:6,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE VALPARAÍSO",count:109,sum:15071838},
+      {partida:13,capitulo:1,area:7,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DEL LIBERTADOR BERNARDO O´HIGGINS",count:56,sum:21121037},
+      {partida:13,capitulo:1,area:8,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DEL MAULE",count:223,sum:42831860},
+      {partida:13,capitulo:1,area:9,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DEL BÍO BÍO",count:55,sum:11770562},
+      {partida:13,capitulo:1,area:10,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE LA ARAUCANÍA",count:58,sum:13478803},
+      {partida:13,capitulo:1,area:11,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE LOS LAGOS",count:52,sum:13263746},
+      {partida:13,capitulo:1,area:12,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE AYSÉN DEL GENERAL CARLOS IBÁÑEZ DEL CAMPO",count:58,sum:12900425},
+      {partida:13,capitulo:1,area:13,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE MAGALLANES Y LA ANTÁRTICA CHILENA",count:70,sum:12211571},
+      {partida:13,capitulo:1,area:14,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN METROPOLITANA",count:20,sum:10618035},
+      {partida:13,capitulo:1,area:15,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE TARAPACÁ",count:147,sum:28091567},
+      {partida:13,capitulo:1,area:16,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARÍA DE AGRICULTURA",nombre_area:"SEREMI AGRICULTURA REGIÓN DE LOS RÍOS",count:75,sum:22546241},
+      {partida:13,capitulo:1,area:17,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SUBSECRETARIA DE AGRICULTURA",nombre_area:"SEREMI REGION DE ÑUBLE",count:88,sum:31002441},
+      {partida:13,capitulo:2,area:1,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"OFICINA DE ESTUDIOS Y POLÍTICAS AGRARIAS",nombre_area:"OFICINA DE ESTUDIOS Y POLÍTICAS AGRARIAS",count:2857,sum:5095095453},
+      {partida:13,capitulo:3,area:1,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP TARAPACÁ",count:529,sum:2136530491},
+      {partida:13,capitulo:3,area:2,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP ANTOFAGASTA",count:599,sum:1962647843},
+      {partida:13,capitulo:3,area:3,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP ATACAMA",count:448,sum:2240511628},
+      {partida:13,capitulo:3,area:4,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP COQUIMBO",count:1612,sum:7161685502},
+      {partida:13,capitulo:3,area:5,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP VALPARAÍSO",count:2402,sum:9829661179},
+      {partida:13,capitulo:3,area:6,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP DE O´HIGGINS",count:1721,sum:14117398682},
+      {partida:13,capitulo:3,area:7,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP DEL MAULE",count:2079,sum:23613484433},
+      {partida:13,capitulo:3,area:8,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP DEL BÍO BÍO",count:2357,sum:14179765328},
+      {partida:13,capitulo:3,area:9,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP DE LA ARAUCANÍA",count:3203,sum:45489298171},
+      {partida:13,capitulo:3,area:10,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP DE LOS LAGOS",count:2854,sum:20435735216},
+      {partida:13,capitulo:3,area:11,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP DE AYSÉN",count:1296,sum:3707263893},
+      {partida:13,capitulo:3,area:12,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP DE MAGALLANES Y LA ANTÁRTICA CHILENA",count:671,sum:1512210510},
+      {partida:13,capitulo:3,area:13,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP METROPOLITANA",count:1149,sum:6512655903},
+      {partida:13,capitulo:3,area:14,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP NIVEL CENTRAL",count:2001,sum:19190233165},
+      {partida:13,capitulo:3,area:22,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP DE LOS RÍOS",count:1783,sum:12199834174},
+      {partida:13,capitulo:3,area:23,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP ARICA Y PARINACOTA",count:712,sum:2104322530},
+      {partida:13,capitulo:3,area:24,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"INSTITUTO DE DESARROLLO AGROPECUARIO",nombre_area:"INDAP ÑUBLE",count:2015,sum:12462003349},
+      {partida:13,capitulo:4,area:1,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE ARICA Y PARINACOTA",count:273,sum:13666515852},
+      {partida:13,capitulo:4,area:2,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE ANTOFAGASTA",count:150,sum:2264510088},
+      {partida:13,capitulo:4,area:3,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE ATACAMA",count:219,sum:2580452222},
+      {partida:13,capitulo:4,area:4,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE COQUIMBO",count:208,sum:10953159179},
+      {partida:13,capitulo:4,area:5,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE VALPARAISO",count:304,sum:14242956706},
+      {partida:13,capitulo:4,area:6,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DEL LIBERTADOR GENERAL BERNARDO OHIGGINS",count:277,sum:10868892031},
+      {partida:13,capitulo:4,area:7,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DEL MAULE",count:301,sum:8452645340},
+      {partida:13,capitulo:4,area:8,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DEL BIO BIO",count:320,sum:4988654526},
+      {partida:13,capitulo:4,area:9,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE LA ARAUCANIA",count:309,sum:6554075833},
+      {partida:13,capitulo:4,area:10,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE LOS LAGOS",count:342,sum:7240324090},
+      {partida:13,capitulo:4,area:11,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION AYSEN DEL GENERAL CARLOS IBAÑEZ DEL CAMPO",count:252,sum:4008777470},
+      {partida:13,capitulo:4,area:12,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE MAGALLANES Y LA ANTARTICA CHILENA",count:271,sum:4217269923},
+      {partida:13,capitulo:4,area:13,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION METROPOLITANA DE SANTIAGO",count:285,sum:19913811796},
+      {partida:13,capitulo:4,area:14,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"NIVEL CENTRAL",count:489,sum:37994197378},
+      {partida:13,capitulo:4,area:15,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE LOS RIOS",count:298,sum:3573118920},
+      {partida:13,capitulo:4,area:16,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"REGION DE TARAPACA",count:238,sum:3674527713},
+      {partida:13,capitulo:4,area:17,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"SERVICIO AGRICOLA Y GANADERO",nombre_area:"SAG REGION DE ÑUBLE",count:227,sum:4102578715},
+      {partida:13,capitulo:5,area:2,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"002 OF REGIONAL ANTOFAGASTA",count:279,sum:1133643433},
+      {partida:13,capitulo:5,area:3,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"003 OF PROVINCIAL EL LOA",count:149,sum:34444249},
+      {partida:13,capitulo:5,area:4,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"004 OFICINA REGIONAL COPIAPO",count:188,sum:2005017981},
+      {partida:13,capitulo:5,area:6,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"006 OF PROVINCIAL HUASCO",count:62,sum:88706364},
+      {partida:13,capitulo:5,area:7,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"007 OF REGIONAL LA SERENA",count:415,sum:4412652481},
+      {partida:13,capitulo:5,area:8,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"008 OF PROVINCIAL ELQUI",count:92,sum:35191425},
+      {partida:13,capitulo:5,area:9,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"009 OF PROVINCIAL LIMARI",count:125,sum:42617180},
+      {partida:13,capitulo:5,area:10,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"010 OF PROVINCIAL CHOAPA",count:139,sum:61910806},
+      {partida:13,capitulo:5,area:11,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"011 OFICINA REGIONAL VIÑA DEL MAR",count:700,sum:9552431219},
+      {partida:13,capitulo:5,area:12,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"012 OF PROVINCIAL SAN ANTONIO",count:80,sum:137781839},
+      {partida:13,capitulo:5,area:13,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"013 OF PROVINCIAL PETORCA",count:121,sum:77022743},
+      {partida:13,capitulo:5,area:14,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"014 OF REGIONAL RANCAGUA",count:600,sum:7735324407},
+      {partida:13,capitulo:5,area:15,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"015 OF PROVINCIAL CACHAPOAL",count:74,sum:31954672},
+      {partida:13,capitulo:5,area:16,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"016 OF PROVINCIAL COLCHAGUA",count:155,sum:106339353},
+      {partida:13,capitulo:5,area:17,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"017 OF PROVINCIAL CARDENAL CARO",count:64,sum:28338668},
+      {partida:13,capitulo:5,area:18,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"018 OF REGIONAL TALCA",count:786,sum:10991775965},
+      {partida:13,capitulo:5,area:19,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"019 OF PROVINCIAL CURICO",count:154,sum:45818519},
+      {partida:13,capitulo:5,area:20,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"020 OF PROVINCIAL TALCA",count:124,sum:80145635},
+      {partida:13,capitulo:5,area:21,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"021 OF PROVINCIAL CAUQUENES",count:94,sum:49045368},
+      {partida:13,capitulo:5,area:22,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"022 OF PROVINCIAL LINARES",count:156,sum:78639488},
+      {partida:13,capitulo:5,area:23,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"023 OF REGIONAL CONCEPCION",count:429,sum:11458027147},
+      {partida:13,capitulo:5,area:24,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"024 OF PROVINCIAL CONCEPCION",count:246,sum:198625080},
+      {partida:13,capitulo:5,area:25,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"025 OF REGIONAL ÑUBLE",count:431,sum:5332305750},
+      {partida:13,capitulo:5,area:26,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"026 OF PROVINCIAL ARAUCO",count:161,sum:119399481},
+      {partida:13,capitulo:5,area:27,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"027 OFICINA PROVINCIAL BIO BIO",count:161,sum:180569331},
+      {partida:13,capitulo:5,area:28,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"028 OF REGIONAL TEMUCO",count:612,sum:12599295637},
+      {partida:13,capitulo:5,area:29,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"029 OF PROVINCIAL CAUTIN",count:196,sum:180387575},
+      {partida:13,capitulo:5,area:30,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"030 OF PROVINCIAL MALLECO",count:109,sum:108929632},
+      {partida:13,capitulo:5,area:31,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"031 OF REGIONAL PUERTO MONTT",count:339,sum:7104440871},
+      {partida:13,capitulo:5,area:33,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"033 OF PROVINCIAL OSORNO",count:164,sum:223535609},
+      {partida:13,capitulo:5,area:34,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"034 OF PROVINCIAL LLANQUIHUE",count:231,sum:344211988},
+      {partida:13,capitulo:5,area:35,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"035 OFICINA PROVINCIAL CHILOE",count:206,sum:327957898},
+      {partida:13,capitulo:5,area:36,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"036 OF PROVINCIAL PALENA",count:88,sum:150844146},
+      {partida:13,capitulo:5,area:37,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"037 OF REGIONAL COYHAIQUE",count:365,sum:5131086282},
+      {partida:13,capitulo:5,area:38,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"038 OF PROVINCIAL AYSEN",count:102,sum:100157195},
+      {partida:13,capitulo:5,area:39,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"039 OF PROVINCIAL COYHAIQUE",count:149,sum:134684887},
+      {partida:13,capitulo:5,area:40,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"040 OF PROVINCIAL CAPITAN PRAT",count:99,sum:78819943},
+      {partida:13,capitulo:5,area:41,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"041 OF PROVINCIAL GENERAL CARRERA",count:99,sum:43875051},
+      {partida:13,capitulo:5,area:42,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"042 OF PROVINCIAL AREA LAS JUNTAS",count:68,sum:30607377},
+      {partida:13,capitulo:5,area:43,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"043 OF REGIONAL MAGALLANES",count:606,sum:4972194569},
+      {partida:13,capitulo:5,area:44,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"044 OF PROVINCIAL ULTIMA ESPERANZA",count:250,sum:436763184},
+      {partida:13,capitulo:5,area:45,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"045 OF REGIONAL REG METROPOLITANA",count:657,sum:6582217595},
+      {partida:13,capitulo:5,area:46,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"046 OF PROVINCIAL MELIPILLA",count:38,sum:19795708},
+      {partida:13,capitulo:5,area:47,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"047 OF PROVINCIAL SANTIAGO",count:38,sum:25443121},
+      {partida:13,capitulo:5,area:48,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"048 OFICINA CENTRAL",count:1057,sum:77782539166},
+      {partida:13,capitulo:5,area:49,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"049 OF PROVINCIAL ISLA DE PASCUA",count:124,sum:537486066},
+      {partida:13,capitulo:5,area:61,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"061 REGION DE ARICA Y PARINACOTA",count:320,sum:1346659285},
+      {partida:13,capitulo:5,area:62,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"062 OF REGION TARAPACA",count:263,sum:997922524},
+      {partida:13,capitulo:5,area:64,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"064 OFICINA REGION DE LOS RIOS",count:553,sum:5088926942},
+      {partida:13,capitulo:5,area:65,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"065 OF PROVINCIAL VALDIVIA",count:272,sum:250306586},
+      {partida:13,capitulo:5,area:68,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"068 OF PROVINCIAL SAN FELIPE",count:55,sum:51374684},
+      {partida:13,capitulo:5,area:69,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"069 OF PROVINCIAL RANCO",count:158,sum:170516531},
+      {partida:13,capitulo:5,area:70,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"CORPORACION NACIONAL FORESTAL",nombre_area:"070 OF CENTRO DE SEMILLAS",count:172,sum:530432073},
+      {partida:13,capitulo:6,area:1,nombre_partida:"MINISTERIO DE AGRICULTURA",nombre_capitulo:"COMISIÓN NACIONAL DE RIEGO",nombre_area:"COMISIÓN NACIONAL DE RIEGO",count:3883,sum:10592045182}
+    ];
+
+    // Completar leyMiles y paginaPdf con los valores exactos de Ley N° 21.796 (GASTOS totales por capítulo)
+    const LEY_DATA = {
+      1: { leyMiles: null, paginaPdf: "Por verificar en PDF (pp. 642-698)" },
+      2: { leyMiles: null, paginaPdf: "Por verificar en PDF (pp. 642-698)" },
+      3: { leyMiles: null, paginaPdf: "Por verificar en PDF (pp. 642-698)" },
+      4: { leyMiles: null, paginaPdf: "Por verificar en PDF (pp. 642-698)" },
+      5: { leyMiles: null, paginaPdf: "Por verificar en PDF (pp. 642-698)" },
+      6: { leyMiles: null, paginaPdf: "Por verificar en PDF (pp. 642-698)" }
+    };
+
+    const fmtCLP = n => new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 }).format(n);
+    const fmtInt = n => new Intl.NumberFormat("es-CL").format(n);
+    const fmtPct = n => `${n.toFixed(2)}%`;
+
+    const totalPagos = RAW_ROWS.reduce((acc, r) => acc + r.sum, 0);
+    const totalTx = RAW_ROWS.reduce((acc, r) => acc + r.count, 0);
+
+    const capMap = new Map();
+    for (const r of RAW_ROWS) {
+      if (!capMap.has(r.capitulo)) {
+        capMap.set(r.capitulo, { capitulo: r.capitulo, nombre_capitulo: r.nombre_capitulo, areas: 0, count: 0, sum: 0 });
+      }
+      const c = capMap.get(r.capitulo);
+      c.areas += 1;
+      c.count += r.count;
+      c.sum += r.sum;
+    }
+
+    const baseCaps = Array.from(capMap.values()).sort((a, b) => b.sum - a.sum);
+    let cum = 0, min80 = 0;
+    for (const c of baseCaps) {
+      c.pct = (c.sum / totalPagos) * 100;
+      cum += c.pct;
+      c.cumPct = cum;
+      if (cum - c.pct < 80) min80 += 1;
+    }
+
+    const instA = baseCaps.filter(c => c.areas >= 5).sort((a, b) => b.sum - a.sum)[0];
+    const areasA = RAW_ROWS.filter(r => r.capitulo === instA.capitulo).map(r => ({
+      ...r,
+      pctA: (r.sum / instA.sum) * 100,
+      avgTx: r.sum / r.count
+    }));
+
+    document.getElementById("kpis-ministerio").innerHTML = `
+      <div class="kpi"><div class="label">Pagos totales (Partida 13)</div><div class="val">${fmtCLP(totalPagos)}</div></div>
+      <div class="kpi"><div class="label">Transacciones totales</div><div class="val">${fmtInt(totalTx)}</div></div>
+      <div class="kpi"><div class="label">Capítulos / Áreas</div><div class="val">${baseCaps.length} cap. / ${RAW_ROWS.length} áreas</div></div>
+      <div class="kpi"><div class="label">Mínimo para ≥ 80,00%</div><div class="val">${min80} capítulos (${fmtPct(baseCaps[min80 - 1].cumPct)})</div></div>
+    `;
+    document.getElementById("resumen-80").textContent =
+      `Mínimo de capítulos para superar el 80,00% de los pagos ministeriales: ${min80} capítulos (acumulan ${fmtPct(baseCaps[min80 - 1].cumPct)}).`;
+
+    function renderNivel1() {
+      const q = document.getElementById("filtro-cap").value.trim().toLowerCase();
+      const ord = document.getElementById("orden-cap").value;
+      let list = baseCaps.filter(c =>
+        String(c.capitulo).includes(q) || c.nombre_capitulo.toLowerCase().includes(q)
+      );
+      if (ord === "sum_asc") list = [...list].sort((a, b) => a.sum - b.sum);
+      else if (ord === "count_desc") list = [...list].sort((a, b) => b.count - a.count);
+      else if (ord === "capitulo_asc") list = [...list].sort((a, b) => a.capitulo - b.capitulo);
+      else list = [...list].sort((a, b) => b.sum - a.sum);
+
+      const tbody = document.getElementById("tbody-nivel1");
+      const chart = document.getElementById("grafico-nivel1");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7">Sin resultados para el filtro ingresado.</td></tr>`;
+        chart.innerHTML = `<p>No hay capítulos que coincidan con el filtro.</p>`;
+        return;
+      }
+      tbody.innerHTML = list.map(c => `
+        <tr>
+          <td>${String(c.capitulo).padStart(2, "0")}</td>
+          <td>${c.nombre_capitulo}</td>
+          <td class="num">${c.areas}</td>
+          <td class="num">${fmtInt(c.count)}</td>
+          <td class="num">${fmtCLP(c.sum)}</td>
+          <td class="num">${fmtPct(c.pct)}</td>
+          <td class="num">${fmtPct(c.cumPct)}</td>
+        </tr>
+      `).join("");
+
+      const top5 = [...baseCaps].sort((a, b) => b.sum - a.sum).slice(0, 5);
+      chart.innerHTML = `<h3>Top 5 capítulos por pagos (sobre total ministerial)</h3>` + top5.map(c => `
+        <div class="bar-row">
+          <div class="bar-meta"><span>${c.nombre_capitulo}</span><span>${fmtPct(c.pct)} (${fmtCLP(c.sum)})</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, c.pct)}%"></div></div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("desc-inst-a").textContent =
+      `Institución A: Capítulo ${String(instA.capitulo).padStart(2, "0")} — ${instA.nombre_capitulo} (${instA.areas} áreas, pagos de ${fmtCLP(instA.sum)}, pago promedio por transacción de ${fmtCLP(instA.sum / instA.count)}).`;
+
+    function renderNivel2() {
+      const q = document.getElementById("filtro-area").value.trim().toLowerCase();
+      const ord = document.getElementById("orden-area").value;
+      let list = areasA.filter(r =>
+        String(r.area).includes(q) || r.nombre_area.toLowerCase().includes(q)
+      );
+      if (ord === "count_desc") list = [...list].sort((a, b) => b.count - a.count);
+      else if (ord === "avg_desc") list = [...list].sort((a, b) => b.avgTx - a.avgTx);
+      else if (ord === "area_asc") list = [...list].sort((a, b) => a.area - b.area);
+      else list = [...list].sort((a, b) => b.sum - a.sum);
+
+      const tbody = document.getElementById("tbody-nivel2");
+      const chart = document.getElementById("grafico-nivel2");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6">Sin resultados para el filtro de área ingresado.</td></tr>`;
+        chart.innerHTML = `<p>No hay áreas que coincidan con el filtro.</p>`;
+        return;
+      }
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td>${r.area}</td>
+          <td>${r.nombre_area}</td>
+          <td class="num">${fmtInt(r.count)}</td>
+          <td class="num">${fmtCLP(r.sum)}</td>
+          <td class="num">${fmtPct(r.pctA)}</td>
+          <td class="num">${fmtCLP(r.avgTx)}</td>
+        </tr>
+      `).join("");
+
+      const top8 = [...areasA].sort((a, b) => b.sum - a.sum).slice(0, 8);
+      chart.innerHTML = `<h3>Top 8 áreas de INDAP por participación en la institución</h3>` + top8.map(r => `
+        <div class="bar-row">
+          <div class="bar-meta"><span>${r.nombre_area}</span><span>${fmtPct(r.pctA)} (${fmtCLP(r.sum)})</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, r.pctA)}%"></div></div>
+        </div>
+      `).join("");
+    }
+
+    function renderLey() {
+      const tbody = document.getElementById("tbody-ley");
+      tbody.innerHTML = baseCaps.map(c => {
+        const meta = LEY_DATA[c.capitulo];
+        if (!meta || meta.leyMiles === null) {
+          return `
+            <tr>
+              <td>${String(c.capitulo).padStart(2, "0")} · ${c.nombre_capitulo}</td>
+              <td class="num">${fmtCLP(c.sum)}</td>
+              <td class="num">Pendiente PDF</td>
+              <td class="num">Pendiente PDF</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td>${meta ? meta.paginaPdf : "—"}</td>
+            </tr>
+          `;
+        }
+        const leyPesos = meta.leyMiles * 1000;
+        const tasa = (c.sum / leyPesos) * 100;
+        const difPp = tasa - 75.0;
+        return `
+          <tr>
+            <td>${String(c.capitulo).padStart(2, "0")} · ${c.nombre_capitulo}</td>
+            <td class="num">${fmtCLP(c.sum)}</td>
+            <td class="num">${fmtInt(meta.leyMiles)}</td>
+            <td class="num">${fmtCLP(leyPesos)}</td>
+            <td class="num">${fmtPct(tasa)}</td>
+            <td class="num">${difPp >= 0 ? "+" : ""}${difPp.toFixed(2)} pp</td>
+            <td>${meta.paginaPdf}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderEscenario() {
+      const sel = document.getElementById("sel-cap-escenario");
+      if (!sel.options.length) {
+        sel.innerHTML = baseCaps.map(c => `<option value="${c.capitulo}">${String(c.capitulo).padStart(2, "0")} · ${c.nombre_capitulo}</option>`).join("");
+      }
+      const capId = Number(sel.value);
+      const cap = baseCaps.find(c => c.capitulo === capId);
+      const metaPct = Number(document.getElementById("meta-pct").value);
+      const leyMiles = LEY_DATA[capId]?.leyMiles;
+      const box = document.getElementById("resultado-escenario");
+
+      if (!leyMiles || Number.isNaN(metaPct)) {
+        box.innerHTML = `
+          <div class="kpi"><div class="label">Capítulo seleccionado</div><div class="val">${cap.nombre_capitulo}</div></div>
+          <div class="kpi"><div class="label">Pagos actuales</div><div class="val">${fmtCLP(cap.sum)}</div></div>
+          <div class="kpi"><div class="label">Meta seleccionada</div><div class="val">${Number.isNaN(metaPct) ? "75,00" : metaPct.toFixed(2)}%</div></div>
+          <div class="kpi"><div class="label">Monto objetivo y brecha</div><div class="val">Completar leyMiles en LEY_DATA</div></div>
+        `;
+        return;
+      }
+      const leyPesos = leyMiles * 1000;
+      const objetivo = leyPesos * (metaPct / 100);
+      const brecha = objetivo - cap.sum;
+      box.innerHTML = `
+        <div class="kpi"><div class="label">Presupuesto legal en pesos</div><div class="val">${fmtCLP(leyPesos)}</div></div>
+        <div class="kpi"><div class="label">Monto objetivo (${metaPct.toFixed(2)}%)</div><div class="val">${fmtCLP(objetivo)}</div></div>
+        <div class="kpi"><div class="label">Pagos actuales</div><div class="val">${fmtCLP(cap.sum)}</div></div>
+        <div class="kpi"><div class="label">Diferencia (Objetivo − Pagos)</div><div class="val">${fmtCLP(brecha)}</div></div>
+      `;
+    }
+
+    document.getElementById("filtro-cap").addEventListener("input", renderNivel1);
+    document.getElementById("orden-cap").addEventListener("change", renderNivel1);
+    document.getElementById("btn-reset-cap").addEventListener("click", () => {
+      document.getElementById("filtro-cap").value = "";
+      document.getElementById("orden-cap").value = "sum_desc";
+      renderNivel1();
+    });
+
+    document.getElementById("filtro-area").addEventListener("input", renderNivel2);
+    document.getElementById("orden-area").addEventListener("change", renderNivel2);
+    document.getElementById("btn-reset-area").addEventListener("click", () => {
+      document.getElementById("filtro-area").value = "";
+      document.getElementById("orden-area").value = "sum_desc";
+      renderNivel2();
+    });
+
+    document.getElementById("sel-cap-escenario").addEventListener("change", renderEscenario);
+    document.getElementById("meta-pct").addEventListener("input", renderEscenario);
+    document.getElementById("btn-reset-escenario").addEventListener("click", () => {
+      document.getElementById("meta-pct").value = "75.00";
+      renderEscenario();
+    });
+
+    document.getElementById("btn-descargar-csv").addEventListener("click", () => {
+      const headers = ["partida","capitulo","area","nombre_partida","nombre_capitulo","nombre_area","count","sum"];
+      const lines = [headers.join(",")].concat(
+        RAW_ROWS.map(r => headers.map(h => {
+          const v = String(r[h]);
+          return v.includes(",") || v.includes('"') ? `"${v.replaceAll('"', '""')}"` : v;
+        }).join(","))
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "partida_13_agricultura_depurado.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderNivel1();
+    renderNivel2();
+    renderLey();
+    renderEscenario();
+
+    // Navegación tipo presentación: avance por secciones y progreso de lectura.
+    const deckSections = Array.from(document.querySelectorAll('#main-content > section[id]'));
+    const deckCount = document.getElementById('deck-count');
+    const progressFill = document.getElementById('reading-progress-fill');
+    const navLinks = Array.from(document.querySelectorAll('.main-nav a'));
+    let activeDeckIndex = 0;
+
+    function setActiveDeck(index) {
+      activeDeckIndex = Math.max(0, Math.min(index, deckSections.length - 1));
+      const current = deckSections[activeDeckIndex];
+      if (deckCount) deckCount.textContent = `${String(activeDeckIndex + 1).padStart(2, '0')} / ${String(deckSections.length).padStart(2, '0')}`;
+      if (progressFill) progressFill.style.width = `${((activeDeckIndex + 1) / deckSections.length) * 100}%`;
+      navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${current.id}`));
+    }
+
+    function goToDeck(index) {
+      const nextIndex = Math.max(0, Math.min(index, deckSections.length - 1));
+      deckSections[nextIndex].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActiveDeck(nextIndex);
+    }
+
+    document.getElementById('deck-prev').addEventListener('click', () => goToDeck(activeDeckIndex - 1));
+    document.getElementById('deck-next').addEventListener('click', () => goToDeck(activeDeckIndex + 1));
+
+    document.addEventListener('keydown', event => {
+      const target = event.target;
+      const isTyping = target && (target.matches('input, select, textarea') || target.isContentEditable);
+      if (isTyping || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+        event.preventDefault();
+        goToDeck(activeDeckIndex + 1);
+      } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+        event.preventDefault();
+        goToDeck(activeDeckIndex - 1);
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const deckObserver = new IntersectionObserver(entries => {
+        const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) {
+          const index = deckSections.indexOf(visible.target);
+          if (index >= 0) setActiveDeck(index);
+        }
+      }, { rootMargin: '-18% 0px -48% 0px', threshold: [0.05, 0.2, 0.45] });
+      deckSections.forEach(section => deckObserver.observe(section));
+    }
+
+    document.querySelectorAll('.main-nav a, .route-card, .hero-cta').forEach(link => {
+      link.addEventListener('click', () => {
+        const id = link.getAttribute('href')?.slice(1);
+        const index = deckSections.findIndex(section => section.id === id);
+        if (index >= 0) setActiveDeck(index);
+      });
+    });
+    setActiveDeck(0);
+  </script>
+</body>
+</html>
